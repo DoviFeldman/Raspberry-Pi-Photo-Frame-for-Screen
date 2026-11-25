@@ -131,6 +131,15 @@ If something seems wrong
   address on the TV again for 3 minutes. If the house wifi's password
   changed, turn on your phone hotspot - the Pi joins it, and you can add
   the new password on the Settings page from http://pitv.local
+- HOME WIFI version, the Pi worked on the house wifi before but now
+  won't join it (no address in the TV corner after plugging it in): the
+  Pi may be trying the router's weaker 5 GHz signal, which often doesn't
+  reach behind a TV. Lock that wifi to 2.4 GHz. Turn on your phone
+  hotspot so the Pi joins it, log in to the Pi from a computer on the
+  hotspot, and run (with the house wifi's name):
+      sudo nmcli connection modify "House wifi name" 802-11-wireless.band bg
+  then unplug the hotspot and replug the Pi. (Or ask an AI agent with
+  GUIDE-FOR-AI-AGENTS.txt to do it.)
 - OWN WIFI version, the wifi "raspberry pi tv" is missing: unplug the
   power, wait 10 seconds, plug it back in, wait 2 minutes.
 - "Some photos couldn't be opened and were skipped": those were usually

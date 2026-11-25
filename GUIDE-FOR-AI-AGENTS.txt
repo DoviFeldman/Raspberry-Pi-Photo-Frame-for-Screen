@@ -205,6 +205,18 @@ Test locally on any computer (no Pi needed):
   (PhotoPickerPrefersOriginalImageFormat is an internal pref, default
   off; accept= doesn't change it). The page tells people ~20 at a time.
 - Phone hotspots must be 2.4 GHz for a Zero W; it can't see 5 GHz at all.
+- HOUSE WIFI 5 GHz TRAP (happened Nov 24 on a Pi 3A+ behind a TV): the
+  router broadcast one name on 2.4 and 5 GHz. wpa_supplicant prefers
+  5 GHz, but at ~29% signal the router rejected every try
+  (journalctl -u wpa_supplicant: CTRL-EVENT-ASSOC-REJECT status_code=16,
+  NM: "association took too long", reason 'no-secrets' - NOT a wrong
+  password). Days earlier it had fallen back to 2.4 GHz and worked, so
+  it looked random. Fix: nmcli connection modify "<house wifi>"
+  802-11-wireless.band bg. To get in: have the human turn on their
+  hotspot (the Pi joins it), log in over the hotspot, read the logs, fix,
+  then `systemd-run --on-active=3 nmcli connection up "<house wifi>"` so
+  the switch survives your SSH session dropping. The code does NOT set
+  band bg by default (user's choice); apply it per Pi when this happens.
 - dnsmasq (own_wifi mode) must have except-interface=lo, or the Pi's own
   lookups (timesyncd pool.ntp.org, apt) resolve to 192.168.4.1 and fail.
 - Saving wifis: never put real wifi passwords or the Pi login in this

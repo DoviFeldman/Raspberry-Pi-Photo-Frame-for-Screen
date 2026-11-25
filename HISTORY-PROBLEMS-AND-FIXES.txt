@@ -149,6 +149,19 @@ in the house needs it. Two things to remember: turn off Tailscale key
 expiry for the Pi, or it quietly drops off after 6 months; and the page
 had to stop treating Tailscale's "*.ts.net" names as a popup check.
 
+Problem 9 (Nov 24) - the house wifi Pi vanished
+------------------------------------------------
+Two days after it worked fine at Laura's parents', the page stopped
+opening. The slideshow kept playing, but the Pi wasn't on their wifi at
+all. Their router sends the same wifi on 2.4 GHz and 5 GHz. The Pi kept
+choosing 5 GHz, which is fast up close but weak behind a TV, and the
+router turned it away every time. (The first time it had given up on
+5 GHz and used 2.4 GHz, so it worked by luck.) To reach it we turned on
+the phone hotspot, which the Pi joins as a backup, read its logs, and
+told it to always use 2.4 GHz for that wifi. 2.4 GHz is slower but goes
+through walls much better. That setting is per Pi, not in the code: if
+another Pi does this, see SETUP-FOR-HUMANS.txt ("won't join it").
+
 Lessons
 -------
 - Test on the real hardware with real-size files. The Mac never showed
