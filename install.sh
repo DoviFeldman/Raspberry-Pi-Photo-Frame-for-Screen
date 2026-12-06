@@ -43,7 +43,7 @@ systemctl disable --now dnsmasq 2>/dev/null || true
 echo "==> Copying the app to $APP"
 mkdir -p "$APP" "$DATA"
 cp -r "$HERE/pitv/." "$APP/"
-cp "$HERE"/systemd/*.service /etc/systemd/system/
+cp "$HERE"/systemd/*.service "$HERE"/systemd/*.timer /etc/systemd/system/
 python3 - "$DATA/config.json" "$MODE" <<'PY'
 import json, sys
 path, mode = sys.argv[1], sys.argv[2]
@@ -131,6 +131,8 @@ fi
 echo "==> Turning on the services"
 systemctl daemon-reload
 systemctl enable pitv-net pitv-web pitv-slideshow
+# Rejoins the wifi if NetworkManager gave up on it (does nothing in own wifi mode).
+systemctl enable pitv-wifi-watchdog.timer
 
 # Starting the TV wifi live can drop this SSH session halfway, so we reboot
 # instead: everything comes up cleanly together.

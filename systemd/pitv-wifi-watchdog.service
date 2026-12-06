@@ -1,0 +1,7 @@
+[Unit]
+Description=Pi Photo TV wifi watchdog (rejoin the wifi if it gave up)
+After=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/pitv/wifi-watchdog.sh

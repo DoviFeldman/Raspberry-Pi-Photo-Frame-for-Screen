@@ -59,6 +59,15 @@ Three systemd services (files in systemd/, installed to /etc/systemd/system):
   pitv-net.service        /opt/pitv/netmanager.py
   pitv-web.service        /opt/pitv/server.py
   pitv-slideshow.service  /opt/pitv/slideshow.py
+  pitv-wifi-watchdog.timer -> pitv-wifi-watchdog.service -> /opt/pitv/wifi-watchdog.sh
+      (every minute, first run 3 min after boot; home wifi version only.
+       If wlan0 has been offline 2+ min it runs `nmcli connection up` on
+       the saved wifis, highest priority first, stopping at the first that
+       works. Logs: journalctl -u pitv-wifi-watchdog)
+      NOTE: the wifi-watchdog.sh in this repo was rewritten from the notes
+      of the one tested on the Pi (Dec 5, 2026); this copy is untested.
+      If you can reach that Pi, compare it with /opt/pitv/wifi-watchdog.sh
+      there and keep the tested one.
 
 Code (repo pitv/ -> installed to /opt/pitv/):
   common.py      paths, config, process_photo() (makes the 1920x1080 TV
@@ -205,6 +214,18 @@ Test locally on any computer (no Pi needed):
   (PhotoPickerPrefersOriginalImageFormat is an internal pref, default
   off; accept= doesn't change it). The page tells people ~20 at a time.
 - Phone hotspots must be 2.4 GHz for a Zero W; it can't see 5 GHz at all.
+- "WRONG KEY" THAT ISN'T (Dec 5, Pi 3A+ behind a TV, weak signal -83 dBm):
+  the router dropped the Pi (disconnect reason 4), the reconnect timed
+  out mid WPA handshake (reason 15), wpa_supplicant called it
+  "pre-shared key may be incorrect" / WRONG_KEY though the password was
+  right, NetworkManager asked for new secrets, nobody can answer on a TV,
+  so it failed with "no-secrets" and BLOCKED autoconnect for that wifi.
+  autoconnect-retries 0 does NOT cover no-secrets. The Pi sat offline ~3
+  hours until replugged. Fix: the wifi watchdog above (bringing a
+  connection up by hand clears the block). Test it with
+  `systemd-run --on-active=5 nmcli device disconnect wlan0` - it should
+  log "reconnected" about 2-3 minutes later. The root cause is the weak
+  signal: move the Pi closer / out from behind the TV if possible.
 - HOUSE WIFI 5 GHz TRAP (happened Nov 24 on a Pi 3A+ behind a TV): the
   router broadcast one name on 2.4 and 5 GHz. wpa_supplicant prefers
   5 GHz, but at ~29% signal the router rejected every try

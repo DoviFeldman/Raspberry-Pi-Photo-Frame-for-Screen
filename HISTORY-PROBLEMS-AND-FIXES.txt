@@ -162,6 +162,24 @@ told it to always use 2.4 GHz for that wifi. 2.4 GHz is slower but goes
 through walls much better. That setting is per Pi, not in the code: if
 another Pi does this, see SETUP-FOR-HUMANS.txt ("won't join it").
 
+Problem 10 (Dec 5) - offline for 3 hours until someone replugged it
+---------------------------------------------------------------------
+The same Pi at Laura's parents' dropped off the wifi again. This time
+it was not the 5 GHz problem (it was already on 2.4 GHz only). Behind
+the TV its signal is very weak, and the router dropped it now and then.
+Twice the day before it reconnected by itself within a minute. This
+time the reconnect timed out halfway, and the Pi's wifi software
+wrongly decided the password must be wrong. It then waited for someone
+to type a new password, which nobody can do on a TV, and stopped trying
+- for about 3 hours, until the Pi was unplugged and plugged back in.
+The fix is a small "wifi watchdog": every minute it checks, and if the
+Pi has been off the wifi for 2 minutes it reconnects to the saved
+wifis itself (house wifi first, then the hotspot). We tested it by
+knocking the Pi off the wifi on purpose: it was back on in about 2.5
+minutes and the page loaded again, with no replug. Moving the Pi out
+from behind the TV would make the drops rarer; the watchdog makes sure
+it always comes back.
+
 Lessons
 -------
 - Test on the real hardware with real-size files. The Mac never showed
