@@ -46,36 +46,51 @@ def _qr_matrix(url):
     return q.get_matrix()
 
 
-def _tile(show, px, ip):
-    """The finished corner piece (RGBA), sized by px = TV pixels per QR square."""
+def _box(w, h, px):
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(im).rounded_rectangle((0, 0, w - 1, h - 1), radius=max(3, 2 * px), fill=BG)
+    return im
+
+
+def _tile(show, px, ip, corner):
+    """The finished corner piece (RGBA), sized by px = TV pixels per QR square.
+    The QR code and the address each get their own snug dark box; with both,
+    the address box sits just under the QR box, lined up with the screen edge."""
     qr = show in ("qr_address", "qr") and qrcode is not None
     text = show in ("qr_address", "address_small", "address_big") or (show == "qr" and not qrcode)
     big = show == "address_big"
-    pad = 2 * px                                    # also the QR's quiet margin
-    font = _font(FONT_BOLD if big else FONT, (22 if big else 9) * px)
-    measure = ImageDraw.Draw(Image.new("L", (1, 1)))
-    tw = th = 0
-    if text:
-        x0, y0, x1, y1 = measure.textbbox((0, 0), ip, font=font)
-        tw, th = x1 - x0, y1 - y0
-    m = _qr_matrix("http://%s/" % ip) if qr else []
-    qs = len(m) * px
-    gap = 2 * px if (qr and text) else 0
-    w = max(qs, tw) + 2 * pad
-    h = qs + gap + th + 2 * pad + (px if text else 0)
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, w - 1, h - 1), radius=max(3, 2 * px), fill=BG)
+    parts = []
     if qr:
-        ox = (w - qs) // 2
+        m = _qr_matrix("http://%s/" % ip)
+        pad = 2 * px                                # the QR's quiet margin
+        qs = len(m) * px
+        box = _box(qs + 2 * pad, qs + 2 * pad, px)
+        d = ImageDraw.Draw(box)
         for y, row in enumerate(m):
             for x, on in enumerate(row):
                 if on:
-                    X, Y = ox + x * px, pad + y * px
+                    X, Y = pad + x * px, pad + y * px
                     d.rectangle((X, Y, X + px - 1, Y + px - 1), fill=FG)
+        parts.append(box)
     if text:
-        x0, y0, _, _ = measure.textbbox((0, 0), ip, font=font)
-        d.text(((w - tw) // 2 - x0, pad + qs + gap - y0), ip, font=font, fill=FG)
+        font = _font(FONT_BOLD if big else FONT, (22 if big else 9) * px)
+        measure = ImageDraw.Draw(Image.new("L", (1, 1)))
+        x0, y0, x1, y1 = measure.textbbox((0, 0), ip, font=font)
+        tw, th = x1 - x0, y1 - y0
+        padx, pady = (4 if big else 3) * px, (3 if big else 2) * px
+        box = _box(tw + 2 * padx, th + 2 * pady, px)
+        ImageDraw.Draw(box).text((padx - x0, pady - y0), ip, font=font, fill=FG)
+        parts.append(box)
+    gap = 2 * px
+    w = max(p.width for p in parts)
+    h = sum(p.height for p in parts) + gap * (len(parts) - 1)
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    y = 0
+    for p in parts:
+        # Line each box up with the screen edge it sits against.
+        x = 0 if corner in ("bl", "tl") else w - p.width
+        im.alpha_composite(p, (x, y))
+        y += p.height + gap
     return im
 
 
@@ -85,10 +100,10 @@ def apply(im):
     ip = address()
     if s["show"] == "off" or not ip:
         return im
-    key = (s["show"], s["size"], ip)
+    key = (s["show"], s["size"], ip, s["corner"])
     if key not in _cache:
         _cache.clear()
-        _cache[key] = _tile(s["show"], s["size"], ip)
+        _cache[key] = _tile(s["show"], s["size"], ip, s["corner"])
     tile = _cache[key]
     im = im.convert("RGB").copy()
     W, H = im.size
