@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d1a2f">
 <title>Photo TV</title>
 <!-- "Add to Home Screen" gives a Photo TV icon that opens full screen.
-     No install button anywhere: see the beforeinstallprompt line below. -->
+     The "Put Photo TV on your home screen" button shows how, per phone. -->
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -79,6 +79,31 @@
   .spin { width: 34px; height: 34px; margin: 4px auto 10px; border-radius: 50%;
     border: 4px solid var(--card2); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg button { padding: 12px 8px; font-size: 15px; }
+  .seg button.on { background: var(--accent); color: #2b1a00; }
+  .seg button.wide { grid-column: 1 / -1; }
+  .tvbox { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; margin-top: 8px;
+    background: linear-gradient(135deg, #3a5a7a, #6b4f7a 60%, #a0704f); border: 6px solid #111; }
+  .tvbox button { position: absolute; width: 46px; height: 46px; padding: 0; border-radius: 10px;
+    background: rgba(0, 0, 0, .35); border: 2px dashed rgba(255, 255, 255, .5); }
+  .tvbox button.on { background: rgba(0, 0, 0, .75); border: 2px solid #fff; }
+  .tvbox button.on::after { content: "▦"; color: #fff; font-size: 24px; }
+  .tvbox .tl { top: 8px; left: 8px; } .tvbox .tr { top: 8px; right: 8px; }
+  .tvbox .bl { bottom: 8px; left: 8px; } .tvbox .br { bottom: 8px; right: 8px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); height: 30px; }
+  .ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .sheet { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, .6);
+    display: flex; align-items: flex-end; justify-content: center; }
+  .sheet > div { background: var(--card); width: 100%; max-width: 560px; border-radius: 24px 24px 0 0;
+    padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); max-height: 90vh; overflow: auto; }
+  .steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; display: flex; gap: 12px; align-items: flex-start; margin: 14px 0; }
+  .steps li::before { content: counter(s); flex: none; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent); color: #2b1a00; font-weight: 800; display: grid; place-items: center; }
+  .ico { display: inline-flex; vertical-align: middle; background: var(--bg); border-radius: 8px;
+    padding: 3px 6px; margin: 0 2px; }
+  .ico svg { width: 20px; height: 20px; }
 </style>
 </head>
 <body>
@@ -130,6 +155,7 @@
         before anything happens — with 50 or more that can take a few minutes, longer for photos kept in iCloud.
         Tap Add once and wait, or pick about 20, tap Add, and pick more while those are sending.</div>
     </div>
+    <button id="a2hs-btn" class="hidden" style="width:100%;margin-top:4px">📲 Put Photo TV on your home screen</button>
     <p class="muted" style="text-align:center;margin-top:18px">Keep this screen on until it says done.<br>You can add more photos any time, even while it’s sending.</p>
   </section>
 
@@ -188,6 +214,33 @@
     </div>
 
     <div class="card">
+      <h2>Code on the TV</h2>
+      <div class="muted" style="margin-bottom:12px">A small QR code in a corner of the TV. Point a phone
+        camera at it to open this page. Changes show on the TV right away.</div>
+      <div class="seg" id="code-show">
+        <button data-v="qr_address">QR + address</button>
+        <button data-v="qr">QR code only</button>
+        <button data-v="address_small">Small address</button>
+        <button data-v="address_big">Big address</button>
+        <button data-v="off" class="wide">Off</button>
+      </div>
+      <div id="code-more">
+        <div style="margin-top:16px"><b>Corner</b> <span class="muted">— tap where it goes</span></div>
+        <div class="tvbox" id="code-corner">
+          <button class="tl" data-v="tl" aria-label="Top left"></button>
+          <button class="tr" data-v="tr" aria-label="Top right"></button>
+          <button class="bl" data-v="bl" aria-label="Bottom left"></button>
+          <button class="br" data-v="br" aria-label="Bottom right"></button>
+        </div>
+        <div style="margin-top:16px"><b>Size</b></div>
+        <input type="range" id="code-size" min="2" max="8" step="1">
+        <div class="ends"><span>Smaller</span><span>Bigger</span></div>
+      </div>
+      <div id="code-off-note" class="msg hidden">The code is off. To see the Pi's address on the TV again,
+        unplug the Pi and plug it back in: the address shows in the corner for 3 minutes.</div>
+    </div>
+
+    <div class="card">
       <h2>Slideshow</h2>
       <div class="row">
         <span>Seconds per photo</span>
@@ -205,6 +258,15 @@
     <button id="viewer-close">Close</button>
     <a class="btn" id="viewer-dl" style="text-align:center;text-decoration:none">Save</a>
     <button id="viewer-del" style="background:var(--bad);color:#300">Delete</button>
+  </div>
+</div>
+
+<div class="sheet hidden" id="a2hs-sheet">
+  <div>
+    <h2>Put Photo TV on your home screen</h2>
+    <div class="muted">Then it opens with one tap, like an app.</div>
+    <ol class="steps" id="a2hs-steps"></ol>
+    <button id="a2hs-close" style="width:100%">Got it</button>
   </div>
 </div>
 
@@ -265,9 +327,56 @@ async function refreshStatus() {
   } catch (e) {}
 }
 
-// Android Chrome may offer an "Install app" bar; keep it hidden. People can
-// still use the browser menu > "Add to Home screen" if they want the icon.
-window.addEventListener('beforeinstallprompt', (e) => e.preventDefault());
+// ------------------------------------------------- add to home screen ---
+// Browsers only offer a real "Install" prompt on secure (https) sites, and
+// iPhones never do, so the button mostly shows step-by-step help for this
+// phone. Chrome's own install bar is kept hidden; if Chrome does offer the
+// prompt, our button uses it.
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
+const SVG_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+const SVG_ADD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+const ico = (svg) => `<span class="ico">${svg}</span>`;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function homeScreenSteps() {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (ios && /CriOS/.test(ua)) return [
+    `Tap the Share button ${ico(SVG_SHARE)} at the top right, next to the address.`,
+    `Scroll down and tap <b>Add to Home Screen</b> ${ico(SVG_ADD)}.`,
+    'Tap <b>Add</b>.'];
+  if (ios && /FxiOS|EdgiOS|OPiOS/.test(ua)) return [
+    'Open this page in <b>Safari</b> (the blue compass app) at the same address.',
+    `Tap the Share button ${ico(SVG_SHARE)}, then <b>Add to Home Screen</b> ${ico(SVG_ADD)}, then <b>Add</b>.`];
+  if (ios) return [
+    `Tap the Share button ${ico(SVG_SHARE)} (a square with an arrow up) at the bottom of the screen. ` +
+      `<span class="muted">Don't see it? Tap <b>•••</b> first, then <b>Share</b>.</span>`,
+    `Scroll down the list and tap <b>Add to Home Screen</b> ${ico(SVG_ADD)}. ` +
+      `<span class="muted">Not there? Tap <b>View More</b> at the bottom of the list.</span>`,
+    'Tap <b>Add</b> at the top right.'];
+  if (/SamsungBrowser/.test(ua)) return [
+    'Tap the menu <b>≡</b> at the bottom right.',
+    'Tap <b>Add page to</b>, then <b>Home screen</b>.',
+    'Tap <b>Add</b>.'];
+  if (/Android/.test(ua)) return [
+    'Tap the menu <b>⋮</b> at the top right of Chrome.',
+    'Tap <b>Add to Home screen</b> (or <b>Install app</b>).',
+    'Tap <b>Add</b> (if asked, pick <b>Create shortcut</b>).'];
+  return ['In your browser\'s menu, choose <b>Add to Home Screen</b> (or <b>Install</b>).'];
+}
+if (!standalone) $('a2hs-btn').classList.remove('hidden');
+$('a2hs-btn').onclick = async () => {
+  if (installPrompt) {
+    installPrompt.prompt();
+    installPrompt = null;
+    return;
+  }
+  $('a2hs-steps').innerHTML = homeScreenSteps().map(t => `<li><div>${t}</div></li>`).join('') +
+    '<li><div>Look for the <b>Photo TV</b> icon on your home screen. It works when your phone is on the same wifi as the TV.</div></li>';
+  $('a2hs-sheet').classList.remove('hidden');
+};
+$('a2hs-close').onclick = () => $('a2hs-sheet').classList.add('hidden');
+$('a2hs-sheet').onclick = (e) => { if (e.target.id === 'a2hs-sheet') $('a2hs-sheet').classList.add('hidden'); };
 
 // The popup that appears when you join the wifi sometimes can't open photos.
 if (new URLSearchParams(location.search).get('popup')) $('popup-tip').classList.remove('hidden');
@@ -549,6 +658,7 @@ $('viewer-del').onclick = async () => {
 async function loadSettings() {
   await refreshStatus();
   $('slide-seconds').value = status.slide_seconds;
+  showCode(status.tv_code);
   $('free-space').textContent = `${status.free_gb} GB free on the Pi`;
   const w = await api('/api/wifi');
   if (!w.nmcli) { $('wifi-now').textContent = 'Wifi controls only work on the Pi.'; }
@@ -585,6 +695,23 @@ $('wifi-form').onsubmit = async (e) => {
     setTimeout(loadSettings, 6000);
   } else msg('wifi-msg', esc(r.error || 'Could not save.'), 'bad');
 };
+// ------------------------------------------------------ TV corner code ---
+function showCode(c) {
+  if (!c) return;
+  document.querySelectorAll('#code-show button').forEach(b => b.classList.toggle('on', b.dataset.v === c.show));
+  document.querySelectorAll('#code-corner button').forEach(b => b.classList.toggle('on', b.dataset.v === c.corner));
+  $('code-size').value = c.size;
+  $('code-more').classList.toggle('hidden', c.show === 'off');
+  $('code-off-note').classList.toggle('hidden', c.show !== 'off');
+}
+async function saveCode(key, value) {
+  status.tv_code[key] = value;
+  showCode(status.tv_code);
+  await api('/api/settings', {[{show: 'tv_code', corner: 'tv_code_corner', size: 'tv_code_size'}[key]]: value});
+}
+$('code-show').onclick = (e) => { const v = e.target.dataset.v; if (v) saveCode('show', v); };
+$('code-corner').onclick = (e) => { const v = e.target.dataset.v; if (v) saveCode('corner', v); };
+$('code-size').onchange = () => saveCode('size', +$('code-size').value);
 $('slide-seconds').onchange = async () => {
   await api('/api/settings', {slide_seconds: +$('slide-seconds').value});
   msg('settings-msg', 'Saved.', 'good');

@@ -180,6 +180,32 @@ minutes and the page loaded again, with no replug. Moving the Pi out
 from behind the TV would make the drops rarer; the watchdog makes sure
 it always comes back.
 
+Problem 11 (Dec 13) - mystery numbers on the TV, and a blurry picture
+----------------------------------------------------------------------
+At Dovi's parents' (the Chicago Pi), odd numbers showed up on the side
+of some photos. A screen grab from the Pi showed what they were: the
+Pi printing "Undervoltage detected!" with a timestamp, straight onto
+the TV. Its power supply is too weak, and getting worse (1 warning on
+Dec 9, 388 on Dec 13). The fix is a proper power supply; we left the
+warnings visible so they're noticed.
+The same check found the Pi sending only 1024x768: that TV doesn't tell
+the Pi what it is, so the Pi can't choose full HD. We gave it a
+standard full-HD description to use instead (fix-tv-resolution.sh).
+
+New (Dec 14) - QR code in the corner, and a home screen button
+--------------------------------------------------------------
+A small QR code now sits in a corner of the TV, with the address under
+it, so anyone can open the photo page by pointing their camera at it.
+We tried three looks on the real TV (white, dark, grey); the dark one
+with white squares blends into photos best and still scans. It aims for
+about 1 inch; if the TV doesn't say its size, it starts at the smallest
+size phones can read, and a slider on the Settings page changes it.
+Also on that page: which corner, what to show, or off.
+And a "Put Photo TV on your home screen" button, because the real
+"Add to Home Screen" option is hard to find (on newer iPhones it's
+hidden behind the ••• button). Phones only allow a one-tap install on
+https sites, so the button shows the steps for that phone instead.
+
 Lessons
 -------
 - Test on the real hardware with real-size files. The Mac never showed

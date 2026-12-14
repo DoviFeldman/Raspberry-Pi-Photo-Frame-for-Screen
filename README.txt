@@ -57,6 +57,13 @@ Both versions
 - Password (default "laura") is only needed to look at the photos on the
   phone and to change settings (wifis, seconds per photo). Uploading
   needs no password.
+- A small QR code in a corner of the TV opens the photo page when you
+  point a phone camera at it, with the Pi's address under it (white on
+  see-through black, about 1 inch). On the Settings page you can pick
+  QR + address, QR only, small address, big address or off, move it to
+  any corner, and make it bigger or smaller with a slider.
+- A "Put Photo TV on your home screen" button shows step by step how to
+  add the Photo TV icon on that phone (iPhone or Android).
 - Works on a Pi Zero W, Pi 3 (A+/B/B+), Zero 2 W, Pi 4.
 
 The files in this folder
@@ -73,6 +80,8 @@ update.sh        update an installed Pi, run on the Pi:  sudo ./update.sh
 send-to-pi.sh    run on a Mac: copies this folder to the Pi and installs
                  ./send-to-pi.sh raspberry@pitv.local  [--own-wifi]
 tailscale-setup.sh  run on the Pi: adds Tailscale (version 2) to any install
+fix-tv-resolution.sh  run on the Pi if the TV picture is 1024x768 / soft:
+                 gives the Pi a standard full-HD screen description
 add-wifi.sh      run on the Pi: save another wifi without the website
                  sudo ./add-wifi.sh "Wifi name" [priority]
 pitv/            the program itself (Python + one web page)

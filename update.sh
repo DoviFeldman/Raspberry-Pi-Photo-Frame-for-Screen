@@ -8,6 +8,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 cp -r "$HERE/pitv/." /opt/pitv/
 cp "$HERE"/systemd/*.service "$HERE"/systemd/*.timer /etc/systemd/system/
 command -v heif-dec >/dev/null || apt-get install -y -q libheif-examples || true
+# QR code in the TV corner (added Dec 2026).
+python3 -c "import qrcode" 2>/dev/null || apt-get install -y -q python3-qrcode || true
 if [ ! -f /etc/systemd/journald.conf.d/pitv.conf ]; then
   mkdir -p /var/log/journal /etc/systemd/journald.conf.d
   printf '[Journal]\nStorage=persistent\nSystemMaxUse=50M\n' > /etc/systemd/journald.conf.d/pitv.conf

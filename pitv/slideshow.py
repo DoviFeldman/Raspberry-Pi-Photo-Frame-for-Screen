@@ -10,6 +10,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common  # noqa: E402
+import overlay  # noqa: E402
 
 FB = os.environ.get("PITV_FB", "/dev/fb0")
 FB_SYS = "/sys/class/graphics/" + os.path.basename(FB)
@@ -128,6 +129,13 @@ class State:
             pass
 
 
+def config_mtime():
+    try:
+        return os.stat(common.CONFIG_PATH).st_mtime
+    except OSError:
+        return 0
+
+
 def start_index(photos, current):
     """Where to begin after a restart: 5 before the last photo shown."""
     if not current:
@@ -183,16 +191,36 @@ def main():
         started = time.time()
         try:
             with Image.open(os.path.join(common.DISPLAY, photo_id + ".jpg")) as im:
-                if show_address_until > time.time() and common.network_mode() == common.HOME:
-                    im = with_address(im)
-                draw(im)
+                photo = im.convert("RGB")
         except OSError:
             continue  # deleted while we were looking at it
+
+        def compose():
+            out = photo
+            # With the corner code off, the address still shows for the first
+            # 3 minutes after power-on (unplug + replug to see it again).
+            if (show_address_until > time.time() and common.network_mode() == common.HOME
+                    and common.tv_code_settings()["show"] == "off"):
+                out = with_address(out)
+            return overlay.apply(out)
+
+        draw(compose())
         if not detour:
             # Remember our place in the main loop (not the new-photo detour).
             state.save(photo_id)
-        delay = common.load_config()["slide_seconds"]
-        time.sleep(max(1, delay - (time.time() - started)))
+        # Wait for the next photo. If the settings change meanwhile (someone
+        # moving the corner code on the website), redraw this photo straight away.
+        seen = config_mtime()
+        while True:
+            delay = common.load_config()["slide_seconds"]
+            left = max(1, delay) - (time.time() - started)
+            if left <= 0:
+                break
+            time.sleep(min(0.5, left))
+            now = config_mtime()
+            if now != seen:
+                seen = now
+                draw(compose())
 
 
 if __name__ == "__main__":

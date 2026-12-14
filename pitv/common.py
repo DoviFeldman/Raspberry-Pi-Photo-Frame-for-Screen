@@ -36,6 +36,65 @@ def network_mode(cfg=None):
     return HOME if mode == HOME else OWN_WIFI
 
 
+# The small code in a corner of the TV (set on the website's Settings page):
+#   tv_code         what to show: "qr_address" (QR code + address under it),
+#                   "qr", "address_small", "address_big" or "off"
+#   tv_code_corner  "br", "bl", "tr" or "tl"
+#   tv_code_size    TV pixels per QR square, 2-8 (the size slider). Missing =
+#                   about 1 inch, worked out from the TV's reported size.
+TV_CODE_SHOW = ("qr_address", "qr", "address_small", "address_big", "off")
+TV_CODE_CORNERS = ("br", "bl", "tr", "tl")
+TV_CODE_MIN, TV_CODE_MAX = 2, 8   # under 2 px per square phones can't read it
+QR_SQUARES = 25                   # smallest QR (21 squares) + a 2-square margin each side
+
+
+def tv_width_inches():
+    """Screen width the TV reports about itself (EDID), or None. Our own
+    stand-in description for TVs that report nothing (maker "PTV") is not a
+    real size, so it doesn't count."""
+    import glob
+    for path in glob.glob("/sys/class/drm/card*-HDMI-A-*/edid"):
+        try:
+            with open(path, "rb") as f:
+                edid = f.read(128)
+        except OSError:
+            continue
+        if len(edid) < 23 or edid[8:10] == b"\x42\x96" or not edid[21]:
+            continue
+        return edid[21] / 2.54
+    return None
+
+
+def tv_code_auto_size():
+    """Pixels per QR square for a code about 1 inch wide. If the TV doesn't
+    say how big it is, guess a 50 inch TV (the photos are 1920 wide)."""
+    width = tv_width_inches() or 50 * 0.8716  # 16:9 screen, 50" corner to corner
+    per_inch = SCREEN_W / width
+    return max(TV_CODE_MIN, min(TV_CODE_MAX, round(per_inch / QR_SQUARES)))
+
+
+def tv_code_settings(cfg=None):
+    cfg = cfg or load_config()
+    show = cfg.get("tv_code")
+    corner = cfg.get("tv_code_corner")
+    try:
+        size = int(cfg["tv_code_size"])
+    except (KeyError, TypeError, ValueError):
+        size = tv_code_auto_size()
+    return {
+        "show": show if show in TV_CODE_SHOW else "qr_address",
+        "corner": corner if corner in TV_CODE_CORNERS else "br",
+        "size": max(TV_CODE_MIN, min(TV_CODE_MAX, size)),
+    }
+
+
+def page_address():
+    """The address phones use to open the photo page from the TV's corner
+    code: the Pi's own wifi address in the own wifi version, otherwise its
+    address on the house wifi (None while it isn't on one)."""
+    return AP_IP if network_mode() == OWN_WIFI else wlan_ip()
+
+
 def wlan_ip():
     """The Pi's address on the wifi it joined (house wifi or hotspot)."""
     import subprocess

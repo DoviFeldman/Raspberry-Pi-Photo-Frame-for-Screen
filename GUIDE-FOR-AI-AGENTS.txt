@@ -88,7 +88,20 @@ Code (repo pitv/ -> installed to /opt/pitv/):
                  dnsmasq (DHCP 192.168.4.10-250, DNS answers EVERY name
                  with 192.168.4.1, DHCP option 114 captive URL). Keeps the
                  AP on the same channel as wlan0's hotspot connection.
-  web/index.html the whole phone UI: upload, gallery (password), settings.
+  overlay.py     the TV corner code: QR (python3-qrcode, apt) to
+                 http://<address>/ and/or the address, white on
+                 see-through black. config.json keys: tv_code
+                 (qr_address|qr|address_small|address_big|off), tv_code_corner
+                 (br|bl|tr|tl), tv_code_size (2-8 TV px per QR square;
+                 missing = ~1 inch from the TV's EDID width, or a 50" guess).
+                 Address = wlan0 IP in home mode, 192.168.4.1 in own_wifi.
+                 slideshow.py redraws the current photo within ~0.5 s when
+                 config.json changes, so the Settings page acts live. The
+                 3-minute boot address note only shows when tv_code is off.
+  web/index.html the whole phone UI: upload, gallery (password), settings,
+                 "Put Photo TV on your home screen" button (per-browser
+                 steps; uses beforeinstallprompt only if Chrome offers it,
+                 which it doesn't on http).
 
 Data on the Pi: /var/lib/pitv/
   originals/   what the phone sent (normally a 1920px JPEG made on the phone)
@@ -244,8 +257,21 @@ Test locally on any computer (no Pi needed):
   repo (it's public). add-wifi.sh asks for the password interactively.
 - The AP must use the hotspot's channel (one radio). netmanager.py moves
   the AP when wlan0's channel changes, which drops AP clients briefly.
-- The kernel log says the forced video= mode is "not supported"; harmless,
-  the TV still gets 1080p via KMS.
+- The kernel log says the forced video= mode is "not supported"; harmless
+  WHEN the TV's EDID is read (then KMS picks 1080p from it). If the EDID
+  is empty (wc -c /sys/class/drm/card0-HDMI-A-1/edid = 0, seen Dec 13 on
+  the Chicago Pi 3A+) the Pi falls back to 1024x768 and the forced mode
+  is refused (CVT timing, 172 MHz). Fix: fix-tv-resolution.sh writes a
+  standard 1080p60 CEA EDID (tools/make-edid.py, maker id "PTV") to
+  /lib/firmware/edid/pitv-1080p.bin and adds
+  drm.edid_firmware=HDMI-A-1:edid/pitv-1080p.bin to cmdline.txt (backup
+  cmdline.txt.before-edid; --undo removes it). Check: fb0 virtual_size
+  1920,1080. common.tv_width_inches() ignores the "PTV" EDID.
+- Numbers like "[ 143.190314] hwmon hwmon1: Undervoltage detected!" on the
+  TV are kernel messages printed to tty1 over the photos: weak power
+  supply (vcgencmd get_throttled 0x50000+, journalctl -k | grep -c
+  Undervoltage). User chose to leave them visible as a warning; the fix
+  is a proper power supply. (Hiding: sysctl kernel.printk.)
 - Journald was volatile by default: a crash before a power cut left no
   logs. install.sh/update.sh now make it persistent.
 - macOS tar adds xattr headers; use COPYFILE_DISABLE=1 and --no-xattrs.

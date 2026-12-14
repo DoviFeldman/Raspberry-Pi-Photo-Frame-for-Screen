@@ -448,8 +448,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": not err, "error": err}, 200 if not err else 400)
 
         if path == "/api/settings":
-            secs = int(body.get("slide_seconds", 8))
-            common.save_config({"slide_seconds": max(3, min(secs, 300))})
+            # Only what was sent changes.
+            changes = {}
+            try:
+                if "slide_seconds" in body:
+                    changes["slide_seconds"] = max(3, min(int(body["slide_seconds"]), 300))
+                if body.get("tv_code") in common.TV_CODE_SHOW:
+                    changes["tv_code"] = body["tv_code"]
+                if body.get("tv_code_corner") in common.TV_CODE_CORNERS:
+                    changes["tv_code_corner"] = body["tv_code_corner"]
+                if "tv_code_size" in body:
+                    changes["tv_code_size"] = max(common.TV_CODE_MIN,
+                                                  min(int(body["tv_code_size"]), common.TV_CODE_MAX))
+            except (TypeError, ValueError):
+                return self.send_json({"error": "bad value"}, 400)
+            if changes:
+                common.save_config(changes)
             return self.send_json({"ok": True})
 
         self.send_json({"error": "not found"}, 404)
@@ -466,6 +480,8 @@ class Handler(BaseHTTPRequestHandler):
             "slide_seconds": cfg["slide_seconds"],
             "ap_ssid": cfg["ap_ssid"],
             "mode": common.network_mode(cfg),
+            "tv_code": common.tv_code_settings(cfg),
+            "address": common.page_address(),
             "accepted": client_ip(self) in accepted_clients,
         })
 

@@ -72,18 +72,23 @@ At the end the Pi restarts by itself. Done!
 Step 4 - Use it: HOME WIFI version
 ----------------------------------
 1. Plug the Pi into the TV. Photos start playing (or a welcome screen
-   that shows the website address, if there are no photos yet). For the
-   first 3 minutes after it's turned on, the address also shows in the
-   bottom corner of the TV, for example  pitv.local  or  192.168.1.37
-2. On a phone on the same house wifi, open Safari or Chrome and go to
-   pitv.local  (if that doesn't open, type the number address from the
-   TV instead).
+   that shows the website address, if there are no photos yet). In the
+   bottom right corner of the TV there's a small QR code with the Pi's
+   address under it, for example  192.168.1.37
+2. On a phone on the same house wifi, point the camera at that QR code
+   and tap the link. Or open Safari or Chrome and go to  pitv.local  or
+   type the address from the TV (start it with  http://  if it doesn't
+   open).
 3. Tap "Choose photos" and pick photos. Keep the screen on until it says
    "All done".
-4. Make it an icon on the phone, so next time it's one tap:
-   - iPhone: in Safari tap the Share button, then "Add to Home Screen".
-   - Android: in Chrome tap the 3 dots menu, then "Add to Home screen".
-   Add it from the pitv.local address if that one works on the phone.
+4. Make it an icon on the phone, so next time it's one tap: tap
+   "Put Photo TV on your home screen" at the bottom of the page and
+   follow the steps it shows for that phone.
+5. The QR code: on the Settings page, under "Code on the TV", choose
+   what it shows (QR + address, QR only, small or big address, or off),
+   tap a corner to move it, and use the slider to make it bigger or
+   smaller. The TV changes right away. With it off, unplugging and
+   replugging the Pi shows the address in the corner for 3 minutes.
 
 Step 4 - Extra for the TAILSCALE version
 ----------------------------------------
@@ -123,6 +128,14 @@ Both versions
 
 If something seems wrong
 ------------------------
+- Small numbers and text like "[ 143.19 ] ... Undervoltage detected!"
+  on the side of the TV: the Pi's power is too weak, and it's printing
+  a warning. Use a proper 5.1 V 2.5 A Raspberry Pi power supply in the
+  wall (not the TV's USB port or a phone charger).
+- Photos look soft or stretched: the Pi may be sending a small 1024x768
+  picture because the TV didn't say what it is. Run
+  sudo ./fix-tv-resolution.sh  on the Pi (or ask an AI agent with
+  GUIDE-FOR-AI-AGENTS.txt).
 - Nothing on the TV: make sure the TV is on the right HDMI input, then
   unplug the Pi's power and plug it back in.
 - HOME WIFI version, the page won't open: make sure the phone is on the

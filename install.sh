@@ -29,7 +29,7 @@ DATA=/var/lib/pitv
 
 echo "==> Installing packages (this takes a while on a Pi Zero)…"
 apt-get update
-apt-get install -y python3 python3-pil hostapd dnsmasq-base iw rfkill fonts-dejavu-core avahi-daemon
+apt-get install -y python3 python3-pil python3-qrcode hostapd dnsmasq-base iw rfkill fonts-dejavu-core avahi-daemon
 # heif-dec opens iPhone HEIC and AVIF photos (phones usually convert them first anyway).
 apt-get install -y libheif-examples || true
 # Keep logs across power cuts (capped at 50 MB) so problems can be looked at later.
