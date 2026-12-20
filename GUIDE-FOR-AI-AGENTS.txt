@@ -270,8 +270,18 @@ Test locally on any computer (no Pi needed):
 - Numbers like "[ 143.190314] hwmon hwmon1: Undervoltage detected!" on the
   TV are kernel messages printed to tty1 over the photos: weak power
   supply (vcgencmd get_throttled 0x50000+, journalctl -k | grep -c
-  Undervoltage). User chose to leave them visible as a warning; the fix
-  is a proper power supply. (Hiding: sysctl kernel.printk.)
+  Undervoltage). The fix is a proper power supply. To keep them off the
+  screen (still logged): /etc/sysctl.d/90-pitv-quiet-console.conf with
+  "kernel.printk = 2 4 1 7", then sysctl -p that file (done on the
+  Chicago Pi Dec 20). Count per day across reboots with
+  journalctl _TRANSPORT=kernel --since ... | grep -c Undervoltage
+  (journalctl -k only covers the current boot). On a weak supply the
+  wifi watchdog's run each minute is enough to trigger one warning a
+  minute, so ~1400/day means "weak", not "getting worse".
+- TV model: an empty EDID (wc -c = 0 before the fake one) plus no CEC
+  reply (cec-ctl -d0 --to 0 --give-osd-name -> "Not Acknowledged")
+  means the TV tells the Pi nothing over HDMI; check SSDP/mDNS on the
+  wifi in case it's a smart TV.
 - Journald was volatile by default: a crash before a power cut left no
   logs. install.sh/update.sh now make it persistent.
 - macOS tar adds xattr headers; use COPYFILE_DISABLE=1 and --no-xattrs.

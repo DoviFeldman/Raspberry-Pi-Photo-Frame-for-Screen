@@ -131,7 +131,8 @@ If something seems wrong
 - Small numbers and text like "[ 143.19 ] ... Undervoltage detected!"
   on the side of the TV: the Pi's power is too weak, and it's printing
   a warning. Use a proper 5.1 V 2.5 A Raspberry Pi power supply in the
-  wall (not the TV's USB port or a phone charger).
+  wall (not the TV's USB port or a phone charger). To hide the warning
+  from the TV (it's still logged), see GUIDE-FOR-AI-AGENTS.txt.
 - Photos look soft or stretched: the Pi may be sending a small 1024x768
   picture because the TV didn't say what it is. Run
   sudo ./fix-tv-resolution.sh  on the Pi (or ask an AI agent with
