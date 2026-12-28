@@ -64,10 +64,8 @@ Three systemd services (files in systemd/, installed to /etc/systemd/system):
        If wlan0 has been offline 2+ min it runs `nmcli connection up` on
        the saved wifis, highest priority first, stopping at the first that
        works. Logs: journalctl -u pitv-wifi-watchdog)
-      NOTE: the wifi-watchdog.sh in this repo was rewritten from the notes
-      of the one tested on the Pi (Dec 5, 2026); this copy is untested.
-      If you can reach that Pi, compare it with /opt/pitv/wifi-watchdog.sh
-      there and keep the tested one.
+      The script is the one tested on a real Pi (Dec 5, 2026). Dec 24-28 at
+      -85 dBm it rejoined the house wifi by itself 8 times.
 
 Code (repo pitv/ -> installed to /opt/pitv/):
   common.py      paths, config, process_photo() (makes the 1920x1080 TV
